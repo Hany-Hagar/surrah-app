@@ -70,30 +70,34 @@ class _Item extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         boxShadow: defaultBoxShadow(),
-        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(12.h),
       ),
-      child: ListTile(
-        minTileHeight: 60.h,
-        minVerticalPadding: 0,
-        horizontalTitleGap: 12.w,
-        leading: CustomCategoryIcon(
-          category: category,
-          size: categoryIconSize ?? 45,
-          isCircle: isCircleCategoryIcon ?? true,
-        ),
-        title: _Title(category: category),
-        trailing: transaction.getAmount(context),
-        subtitle: _Time(transaction: transaction),
-        contentPadding:
-            itemPadding ??
-            EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
-        onTap: () => NavTo.push(
-          context: context,
-          nextPage: AddEditTransactionView(
-            isEdit: true,
-            transaction: transaction,
-            isIncome: transaction.isIncome,
+      child: Material(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(12.h),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          minTileHeight: 60.h,
+          minVerticalPadding: 0,
+          horizontalTitleGap: 12.w,
+          leading: CustomCategoryIcon(
+            category: category,
+            size: categoryIconSize ?? 45,
+            isCircle: isCircleCategoryIcon ?? true,
+          ),
+          title: _Title(category: category),
+          trailing: transaction.getAmount(context),
+          subtitle: _Time(transaction: transaction),
+          contentPadding:
+              itemPadding ??
+              EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
+          onTap: () => NavTo.push(
+            context: context,
+            nextPage: AddEditTransactionView(
+              isEdit: true,
+              transaction: transaction,
+              isIncome: transaction.isIncome,
+            ),
           ),
         ),
       ),

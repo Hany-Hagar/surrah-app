@@ -2,6 +2,7 @@ import '../di/server_locator.dart';
 import '../enums/category_type.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../features/categories/data/models/category_model.dart';
+import '../../features/categories/data/database/default_categories.dart';
 import '../../features/categories/presentation/manager/categories_cubit.dart';
 import '../../features/transactions/data/model/transaction_model.dart';
 
@@ -23,7 +24,26 @@ extension CategoryNameSize on String {
 extension CategoryById on String {
   CategoryModel getCategory() {
     var categories = getIt<CategoriesCubit>().categories;
-    return categories.firstWhere((category) => category.id == this);
+    for (final category in categories) {
+      if (category.id == this && !category.isDeleted) {
+        return category;
+      }
+    }
+
+    for (final category in DefaultCategories.all) {
+      if (category.id == this) {
+        return category;
+      }
+    }
+
+    return CategoryModel(
+      id: this,
+      name: 'تصنيف محذوف',
+      color: 0xFF607D8B,
+      iconId: 'money',
+      isIncome: true,
+      isDeleted: true,
+    );
   }
 }
 
@@ -57,7 +77,7 @@ extension GetCategories on List<TransactionModel> {
   }) {
     final categories = map(
       (transaction) => transaction.categoryId.getCategory(),
-    ).toSet();
+    ).where((category) => !category.isDeleted).toSet();
 
     return categories.where((category) {
       return switch (type) {

@@ -53,8 +53,18 @@ class CategoriesCubit extends Cubit<CategoriesStates> {
     result.fold(
       (failure) => emit(CategoriesFailure(errorMessage: failure.message)),
       (categoriesList) {
-        categories.addAll(categoriesList);
-        selectedCategory = categories.first;
+        categories = categoriesList
+            .where((category) => !category.isDeleted)
+            .toList();
+        incomeCategories = categories
+            .where((category) => category.isIncome)
+            .toList();
+        expenseCategories = categories
+            .where((category) => !category.isIncome)
+            .toList();
+        selectedCategory = categories.isNotEmpty
+            ? categories.first
+            : DefaultCategories.income.first;
         if (!isFirstTime) getIt<TransactionsCubit>().getTransactionsData();
         emit(CategoriesSuccess());
       },
