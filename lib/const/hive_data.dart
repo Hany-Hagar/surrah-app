@@ -5,7 +5,4 @@ class HiveData {
   static const String transactionsDataBox = 'transactions_data';
   static const String transactionsDataKey = 'transactions_data_key';
   static const String categoriesKey = 'categories_key';
-
-  static const String homeWidgetDataBox = 'home_widget_data';
-  static const String homeWidgetDataKey = 'home_widget_data_key';
 }

@@ -16,7 +16,6 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../../../core/widgets/custom_switch.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../core/services/currency_services.dart';
-import '../../../../home_widget/presentation/pages/views/home_widget_view.dart';
 
 class SettingsBody extends StatelessWidget {
   const SettingsBody({super.key});
@@ -45,13 +44,6 @@ class SettingsBody extends StatelessWidget {
         ),
         _Currency(),
         _Notifications(),
-        SettingsItem(
-          color: Colors.teal,
-          icon: PhosphorIconsFill.deviceMobile,
-          title: s.homeWidgetTitle,
-          subtitle: s.homeWidgetSubtitle,
-          nextPage: const HomeWidgetView(),
-        ),
         SizedBox(height: 10.h),
         _Title(title: s.settingsPrivacySupportTitle),
         _AppAuthentication(),

@@ -6,7 +6,7 @@ Surrah is a Flutter application with Arabic and English interfaces, customizable
 
 The product addresses the everyday task of keeping a manual record of money received and spent. Its intended audience, inferred from the implemented workflows, is individuals who want a personal ledger with category summaries and local control of their records.
 
-This README describes the current working-tree implementation, including partially completed Android widget integration. Descriptions are verified from source; device behavior, release builds, and production availability have not been verified. App lock has an authentication-result handling defect, PDF export controls are hidden, and notifications are a preference only. See [Project status and limitations](#project-status-and-limitations).
+This README describes the current working-tree implementation. Descriptions are verified from source; device behavior, release builds, and production availability have not been verified. App lock has an authentication-result handling defect, PDF export controls are hidden, and notifications are a preference only. See [Project status and limitations](#project-status-and-limitations).
 
 ## Contents
 
@@ -37,9 +37,9 @@ This README describes the current working-tree implementation, including partial
 | Organization | Seeded/custom income and expense categories with editable names, icons, and colors |
 | Discovery | Category-name search; transaction search by notes/category; type, category, and calendar-period filters |
 | Reporting | Period totals, net balance, saved percentage, category breakdowns, and matching transactions |
-| Preferences | Theme, language, global display currency, app-lock setting, screenshot protection, and widget settings |
+| Preferences | Theme, language, global display currency, app-lock setting, and screenshot protection |
 | Storage | Local Hive records and serialized HydratedCubit preferences |
-| Native targets | Android app and widget sources; Windows runner also present |
+| Native targets | Android app; Windows runner also present |
 
 The ledger and report calculations use local data and do not require a server connection. Support links open external applications, and a conditional Android update check uses `in_app_update`. No banking connection, payment processing, exchange-rate API, cloud synchronization, analytics client, or remote authentication is implemented.
 
@@ -65,7 +65,7 @@ Setup contains three steps. Its final button remains labeled Next because the la
 | Categories | Search below app bar, filter action, four-column category grid, add floating button | Search name; filter all/income/expense; tap category to edit; add category. Add button is hidden during search/filtering. Uses `CategoriesCubit` |
 | Transactions | Search/filter actions; cards with category icon/name, formatted date/time, signed colored amount | Search notes/category; filter type, categories, date period; tap to edit; floating button opens a form with type toggle. Uses `TransactionsCubit` |
 | Report | Day/week/month/year selector; net-balance card with income, expense, saved percentage; spending/income breakdowns; matching transactions | Change period to fetch data; transaction rows open editing. Uses `ReportCubit`; share/download controls are excluded from visible widget tree |
-| Settings | General settings and privacy/support groups with colored icons | Open theme, Languages, currency picker, Home Widget, Privacy Policy, Contact Support; toggle notification preference, app lock, screenshot protection. Uses `SettingsCubit` |
+| Settings | General settings and privacy/support groups with colored icons | Open theme, Languages, currency picker, Privacy Policy, Contact Support; toggle notification preference, app lock, screenshot protection. Uses `SettingsCubit` |
 
 ### Forms, secondary screens, dialogs, and sheets
 
@@ -80,7 +80,6 @@ Setup contains three steps. Its final button remains labeled Next because the la
 | Theme | Dialog with light/dark/system choices; persisted changes rebuild the app theme |
 | Languages | Dedicated Arabic/English selection screen; selection updates application locale |
 | Currency picker | Searchable fiat-currency list, embedded in setup and shown as a bottom sheet from Settings |
-| Home Widget | Preview, enable switch, balance visibility, and three shortcut switches. Details are dimmed/disabled when off; changes save and attempt a native update |
 | Privacy Policy | Informational header and six cards about data, storage, sharing, security, deletion, policy updates. No data-management controls |
 | Contact Support | Illustrations, email/website actions, four expandable FAQs, support footer. External-launch errors show snackbars; no in-app messaging/ticket system |
 
@@ -158,14 +157,6 @@ Screenshot protection wraps the app in `SecureWidget` and persists secure/none m
 
 Notifications only persist a boolean. No notification scheduling, permission request, push service, reminder worker, or delivery is wired to the setting.
 
-### Android home-screen widget
-
-Android contains a `HomeWidgetProvider`, receiver, layout, and horizontally resizable widget metadata targeting a 4-by-2 area. Content includes a balance/masking dots and optional income, expense, and category tiles. Defaults are widget off, balance hidden, all tiles enabled. The enable switch controls content; no pin-widget request is implemented.
-
-Settings save to Hive, mirror data through `home_widget`, and request native refresh. Opening widget settings reads the latest stored balance into its model. The provider creates launch intents for `surrah://home`, `surrah://add_income`, `surrah://add_expense`, and `surrah://add_category`; no Dart widget-click listener/destination handler consumes them. Shortcut routing is unfinished.
-
-`HomeWidgetService.updateBalance` has no call sites. Transaction writes do not refresh widget balance, and native metadata has no periodic update. The displayed balance can remain stale until settings are reopened and updated. Native rendering and launch behavior remain unverified.
-
 ## Navigation and user journeys
 
 Navigation uses imperative `Navigator` routes through `NavTo`, a root navigator key for category feedback, and a five-page `PageView` synchronized with a fixed bottom bar. There is no declarative route registry, nested navigator, sidebar, or role-specific navigation.
@@ -241,7 +232,7 @@ Category colors are persisted individually; additional UI accents use Material c
 
 `ScreenUtilInit` scales from `390 × 884`, with minimum text adaptation and split-screen mode enabled. Shared form scaffolds scroll, dismiss the keyboard on drag, and constrain content to available height. Category/picker/icon grids stay at four/three/seven columns. No explicit tablet/desktop breakpoints or navigation rails exist. Dart does not explicitly lock orientation.
 
-Light is the default theme; dark/system selections persist. Arabic is the fresh-install locale. Flutter localization supplies RTL/LTR directionality, with directional padding/alignment used in many widgets. Localization is partial: report/widget labels, picker text, validators, some empty states, seeded category names, and several date helpers are hardcoded in one language. The date/time picker treats any preference other than explicit light as dark, which can disagree with system-light mode.
+Light is the default theme; dark/system selections persist. Arabic is the fresh-install locale. Flutter localization supplies RTL/LTR directionality, with directional padding/alignment used in many widgets. Localization is partial: report labels, picker text, validators, some empty states, seeded category names, and several date helpers are hardcoded in one language. The date/time picker treats any preference other than explicit light as dark, which can disagree with system-light mode.
 
 ## Technology stack
 
@@ -257,7 +248,6 @@ Light is the default theme; dark/system selections persist. Arabic is the fresh-
 | Icons/color | `icon_broken`, `phosphor_flutter`, `flex_color_picker` |
 | Date/time | `omni_datetime_picker` transaction entry |
 | Privacy | `local_auth`, `no_screenshot`; subject to defects/native verification limits above |
-| Widget | `home_widget` with Android Kotlin/XML; partially wired |
 | PDF | `pdf`, `printing`; services exist, controls hidden |
 | External actions | `url_launcher` visible email/website actions; `in_app_update` conditional flexible update check |
 | Development | `flutter_lints`, `flutter_test`, `build_runner`, `hive_generator`, `flutter_launcher_icons`, `flutter_native_splash` |
@@ -278,7 +268,7 @@ flowchart LR
     B --> G[Ledger, search and report extensions]
     H[SettingsCubit] --> I[Hydrated storage]
     H --> A
-    E --> J[Native widget and PDF services]
+    E --> J[Native PDF service]
     K[GetIt locator] -. supplies dependencies .-> B
     K -. supplies dependencies .-> D
 ```
@@ -288,12 +278,12 @@ Startup in `lib/main.dart`:
 1. Initialize Flutter bindings and install the custom BLoC observer.
 2. Build Hydrated storage in the application documents directory.
 3. Register services, repositories, data sources, and Cubits with `setupLocator()`.
-4. Initialize Hive, register five adapters, and open five boxes.
+4. Initialize Hive, register four adapters, and open four boxes.
 5. Mount global Layout, Settings, Categories, and Transactions Cubits.
 6. Build ScreenUtil, screenshot wrapper, and `MaterialApp` from settings; open Splash.
 7. First use seeds categories and opens onboarding/setup. Other launches load categories and start transaction retrieval through the applicable authentication branch.
 
-Most services, data sources, repositories, and Layout/Settings/Categories/Transactions/Report Cubits are lazy singletons. Splash and Home Widget Cubits are factories; the icon picker owns a local Cubit.
+Most services, data sources, repositories, and Layout/Settings/Categories/Transactions/Report Cubits are lazy singletons. The Splash Cubit is a factory; the icon picker owns a local Cubit.
 
 Ledger flow: **form → TransactionsCubit → repository → aggregate/balance extensions → TransactionsData → Hive → success/failure state → UI feedback**. Reports follow **Hive aggregate → period/category extensions → ReportModel → ReportCubit → cards**. Repositories generally catch storage/service errors and return failure values, but not all emitted failures have visible UI handling.
 
@@ -307,7 +297,6 @@ The update check runs only after the repository-success branch of startup authen
 | `TransactionModel` | ID, notes, double amount, category ID, timestamp, income flag | Embedded in aggregate; type ID 2 |
 | `BalanceModel` | Balance, expense ratio, total income/expense | Embedded in aggregate; type ID 3 |
 | `TransactionsDataModel` | Current balance and ordered transactions | `transactions_data`, key `transactions_data_key`; type ID 4 |
-| `HomeWidgetModel` | Balance snapshot, widget enabled, balance visibility, three shortcut flags | `home_widget_data`; type ID 5 |
 | `AppUserPref` | Language, theme, first-use flag, currency code, app-lock flags, notifications, screenshot mode | Hydrated JSON through `SettingsCubit` |
 | Report models | Period totals, filtered transactions, grouped category sums/names/colors | Derived in memory |
 
@@ -329,7 +318,7 @@ surrah/
 │   │   ├── enums/                # Category types and date periods
 │   │   ├── errors/               # Failure types
 │   │   ├── extensions/           # Ledger/report/search/date/money helpers
-│   │   ├── services/             # Hive, auth, PDF, widget, support, pickers
+│   │   ├── services/             # Hive, auth, PDF, support, pickers
 │   │   ├── utils/                # Theme, typography, validation, navigation
 │   │   └── widgets/              # Shared forms, controls, lists, dialogs
 │   ├── features/
@@ -343,11 +332,10 @@ surrah/
 │   │   ├── report/               # Derived reports and inactive PDF UI
 │   │   ├── settings/             # Hydrated preferences, secondary screens
 │   │   ├── iconPicker/           # Icon catalog and color selection
-│   │   └── home_widget/          # Settings, persistence, native bridge
 │   ├── l10n/                     # English/Arabic ARB sources
 │   └── generated/                # Localization delegates/messages
 ├── assets/                       # Cairo, SVGs, images, Lottie files
-├── android/                      # Gradle, activity, widget, resources
+├── android/                      # Gradle, activity, resources
 ├── windows/                      # Runner and plugin registration
 ├── test/widget_test.dart         # Unadapted counter-template test
 ├── analysis_options.yaml         # flutter_lints; generated l10n excluded
@@ -395,7 +383,7 @@ flutter devices
 flutter run -d <android-device-id>
 ```
 
-The application ID/namespace is `com.surrah.app`. `MainActivity` extends `FlutterFragmentActivity`; the manifest registers the widget receiver. No widget server/credential setup is needed, but widget destination routing is unfinished.
+The application ID/namespace is `com.surrah.app`. `MainActivity` extends `FlutterFragmentActivity`.
 
 To attempt the checked-in Windows runner:
 
@@ -434,8 +422,8 @@ Launcher-icon/native-splash configurations are in `pubspec.yaml`; launcher gener
 
 | Target | Evidence and support boundary |
 | --- | --- |
-| Android | Runner, build configuration, auth host activity, splash/icons, widget provider. Primary native implementation; device behavior/store distribution unverified |
-| Windows | Runner/plugin registration exist. No equivalent home-screen widget; full compatibility unverified |
+| Android | Runner, build configuration, auth host activity, splash/icons. Primary native implementation; device behavior/store distribution unverified |
+| Windows | Runner/plugin registration exist; full compatibility unverified |
 | iOS, macOS, Linux, Web | No checked-in runner directories; not ready-to-run targets in this repository |
 
 English/Arabic ARBs and generated delegates are wired into `MaterialApp`. Fresh defaults are Arabic, light theme, EGP, app lock off, screenshot protection off, notifications preference on. Missing language in restored preference JSON falls back to English, unlike fresh defaults. Direction follows locale, with the partial translation issues described above.
@@ -452,7 +440,6 @@ English/Arabic ARBs and generated delegates are wired into `MaterialApp`. Fresh 
 | Onboarding/setup/preferences | Implemented | Final setup button mislabeled; currency changes display only |
 | App lock | Partial; unreliable | False auth/support results ignored; startup-only check |
 | Screenshot protection | Wired; native behavior unverified | Does not encrypt storage |
-| Android widget | Partial | Native/settings bridge exists; shortcut handling and automatic balance refresh absent |
 | PDF generation/print/share | Infrastructure implemented; UI unavailable | Controls commented out |
 | Notifications | Preference only | No delivery implementation |
 | Transaction/category deletion | Unavailable in UI | Repository methods/model flags do not establish accessible workflows |
@@ -461,13 +448,13 @@ English/Arabic ARBs and generated delegates are wired into `MaterialApp`. Fresh 
 
 Privacy Policy/FAQ text claims users can delete expenses/categories, but controls are absent. The test still asserts a counter app. The original README and pubspec description retain Flutter starter wording; this README replaces the generic presentation with verified product context.
 
-No official roadmap was found. Identified follow-up work includes checking authentication outcomes, fixing transaction/category consistency, handling empty aggregate storage, refreshing reports/widget balances, completing widget routing, and aligning translations/informational copy with available controls. Exposing export, adding notifications/deletion, backup, and meaningful tests would be additional development, not shipped features or promised releases.
+No official roadmap was found. Identified follow-up work includes checking authentication outcomes, fixing transaction/category consistency, handling empty aggregate storage, refreshing reports, and aligning translations/informational copy with available controls. Exposing export, adding notifications/deletion, backup, and meaningful tests would be additional development, not shipped features or promised releases.
 
 ## Verification and maintenance
 
-This source review covered startup/DI, all meaningful screen families/forms, Cubits, repositories, Hive models/adapters/data sources, ledger/report extensions, localization, theme/shared components, Android build/widget integration, Windows target presence, assets, and the existing test. The logo was visually inspected. The source contained 156 Dart files including generated files at inspection time; investigation followed functional modules and dependencies.
+This source review covered startup/DI, screen families/forms, Cubits, repositories, Hive models/adapters/data sources, ledger/report extensions, localization, theme/shared components, Android build integration, Windows target presence, assets, and the existing test. The logo was visually inspected.
 
-No source needed for the documented flows was inaccessible. No app launch, authentication/widget device test, PDF rendering, dependency resolution, analyzer/test execution, or native release build was performed. Signing credentials and external support/store availability were not inspected or validated.
+No source needed for the documented flows was inaccessible. No app launch, authentication device test, PDF rendering, dependency resolution, analyzer/test execution, or native release build was performed. Signing credentials and external support/store availability were not inspected or validated.
 
 Development checks:
 
@@ -478,7 +465,7 @@ flutter test
 
 `test/widget_test.dart` remains the counter-template smoke test: it mounts `MyApp` without startup initialization and expects nonexistent counter controls. It does not verify finance functionality and needs replacement before the suite represents meaningful coverage.
 
-For portfolio reuse, present a local manual finance tracker with five main destinations, navy/gold Cairo-based identity, bilingual interface infrastructure, Hive persistence, and Cubit/repository organization. Preserve the status distinctions above. Do not claim verified security, platform parity, accessible export, live widget shortcuts, cloud services, or production adoption without new evidence.
+For portfolio reuse, present a local manual finance tracker with five main destinations, navy/gold Cairo-based identity, bilingual interface infrastructure, Hive persistence, and Cubit/repository organization. Preserve the status distinctions above. Do not claim verified security, platform parity, accessible export, cloud services, or production adoption without new evidence.
 
 ## License and credits
 

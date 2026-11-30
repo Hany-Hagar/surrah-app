@@ -37,12 +37,4 @@ extension NumberFormattingExtension on num {
     final percentage = (this / total) * 100;
     return '${percentage.toStringAsFixed(2)}%';
   }
-
-  // Secure formatting for sensitive data
-  String homeWidgetFormat({
-    required bool showBalance,
-    required BuildContext context,
-  }) {
-    return showBalance ? appFormat(context: context) : '*******';
-  }
 }
