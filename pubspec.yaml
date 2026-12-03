@@ -70,6 +70,7 @@ dependencies:
   in_app_update: ^4.2.5
   arabic_reshaper: ^0.0.1
   step_progress_indicator: ^1.0.2
+  mosaic_grid: ^0.1.5
 
 dependency_overrides:
   archive: 4.5.0

@@ -31,6 +31,18 @@ class CategoryModel extends HiveObject {
     this.isDeleted = false,
   });
 
+  // Empty
+  factory CategoryModel.empty() {
+    return CategoryModel(
+      id: '',
+      name: '',
+      color: 0,
+      iconId: '',
+      isIncome: false,
+      isDeleted: false,
+    );
+  }
+
   // Copy with 
 CategoryModel copyWith({
     String? id,

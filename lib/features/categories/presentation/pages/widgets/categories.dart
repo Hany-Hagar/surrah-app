@@ -1,103 +1,83 @@
 import 'package:flutter/material.dart';
-import '../../../../../const/app_data.dart';
+import '../../../../../const/app_design.dart';
 import '../../../data/models/category_model.dart';
 import '../../../../../core/widgets/custom_text.dart';
-import '../../../../../core/widgets/custom_grid.dart';
+import '../../../data/database/default_categories.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../core/widgets/custom_category_icon.dart';
 import '../../../../../core/extensions/category_extension.dart';
+import '../../../../../core/basic_widgets.dart/custom_icon.dart';
+import '../../../../../core/basic_widgets.dart/custom_list.dart';
 
 class Categories extends StatelessWidget {
-  final int crossAxisCount;
-  final EdgeInsets? padding;
-  final double childAspectRatio;
-  final ScrollPhysics? physics;
-  final Function(CategoryModel)? onTap;
+  final CategoryModel? selected;
   final List<CategoryModel> categories;
-  final CategoryModel? selectedCategory;
+  final void Function(CategoryModel)? onTap;
+
   const Categories({
     super.key,
     this.onTap,
-    this.padding,
-    this.physics,
-    this.selectedCategory,
-    this.crossAxisCount = 4,
+    this.selected,
     required this.categories,
-    this.childAspectRatio = 0.96,
   });
 
   @override
   Widget build(BuildContext context) {
-    return CustomGrid<CategoryModel>(
-      physics: physics,
-      items: categories,
-      crossAxisCount: crossAxisCount,
-      childAspectRatio: childAspectRatio,
-      padding: padding ?? EdgeInsets.all(12.h),
-      itemBuilder: (context, category) => _Item(
-        onTap: onTap,
-        category: category,
-        selectedCategory: selectedCategory,
-      ),
+    return CustomList<CategoryModel>(
+      onTap: onTap,
+      gap: AppDesign.gapping,
+      items: DefaultCategories.all,
+      emptyItem: CategoryModel.empty(),
+      padding: EdgeInsets.all(AppDesign.padding),
+      columnSpans: List.generate(categories.length, (index) => 8),
+      itemBuilder: (_, category, _) =>
+          _Item(category, isSelected: category == selected),
     );
   }
 }
 
 class _Item extends StatelessWidget {
-  final CategoryModel category;
-  final CategoryModel? selectedCategory;
-  final Function(CategoryModel)? onTap;
-  const _Item({
-    required this.onTap,
-    required this.category,
-    required this.selectedCategory,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isSelected = category == selectedCategory;
-    return GestureDetector(
-      onTap: () => onTap?.call(category),
-      child: _ItemBody(isSelected: isSelected, category: category),
-    );
-  }
-}
-
-class _ItemBody extends StatelessWidget {
   final bool isSelected;
   final CategoryModel category;
-  const _ItemBody({required this.category, required this.isSelected});
+  const _Item(this.category, {required this.isSelected});
 
   @override
   Widget build(BuildContext context) {
     final color = Color(category.color);
-    final cardColor = Theme.of(context).cardColor;
-
-    return AnimatedContainer(
-      curve: Curves.easeOut,
-      duration: const Duration(milliseconds: 200),
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
-      decoration: BoxDecoration(
-        color: isSelected
-            ? Color.alphaBlend(color.withAlpha(30), cardColor)
-            : cardColor,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
+    final card = Theme.of(context).cardColor;
+    return Material(
+      elevation: 3,
+      shadowColor: Colors.black26,
+      color: isSelected ? Color.lerp(card, color, .12) : card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppDesign.radius),
+        side: BorderSide(
           width: 1.5,
           color: isSelected ? color : Colors.transparent,
         ),
-        boxShadow: defaultBoxShadow(),
       ),
+      child: _Content(category),
+    );
+  }
+}
+
+class _Content extends StatelessWidget {
+  final CategoryModel category;
+  const _Content(this.category);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: AppDesign.gapping+2),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        spacing: 5.h,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CustomCategoryIcon(size: 45.sp, color: color, category: category),
+          CustomIcon(icon: category.getIcon(), color: Color(category.color)),
           CustomText(
-            maxLines: 1,
+            maxLines: 2,
             type: Type.header,
             text: category.name,
-            textAlign: TextAlign.center,
-            size: category.name.getSize(),
+            size: category.getNameSize(),
           ),
         ],
       ),
